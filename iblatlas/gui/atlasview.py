@@ -11,6 +11,7 @@ The underlying data model object is an iblatlas.atlas.AllenAtlas object
     SliceController(PgImageController)
 
 """
+import argparse
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -513,8 +514,13 @@ def view(res=25, title=None, atlas=None):
 
 
 def main():
+    """Entry point of the `atlas` command: launches the atlas GUI at the requested resolution."""
+    parser = argparse.ArgumentParser(description='IBL brain atlas GUI')
+    parser.add_argument('--res', type=int, default=25, choices=(10, 25, 50),
+                        help='atlas resolution in micrometres (default: 25)')
+    args = parser.parse_args()
     app = QtWidgets.QApplication([])
-    w = TopView()
+    w = TopView(res=args.res)
     w.show()
     sys.exit(app.exec_())
 
