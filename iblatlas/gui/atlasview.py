@@ -75,7 +75,8 @@ class TopView(QtWidgets.QMainWindow):
         self.comboBox_mappings.addItems(self.ctrl.atlas.regions.mappings.keys())
         self.comboBox_mappings.currentIndexChanged.connect(self._refresh)
         # slider for transparency between image and labels
-        self.slider_alpha.sliderMoved.connect(self.slider_alpha_move)
+        # valueChanged (not sliderMoved) so keyboard/wheel/groove moves also update the layers
+        self.slider_alpha.valueChanged.connect(self.slider_alpha_move)
         self.ctrl.set_top()
         self.ctrl.fig_brain_tree.signal_region_selected.connect(self.on_brain_tree_selection)
         self.setFocusPolicy(QtCore.Qt.StrongFocus)
