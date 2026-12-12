@@ -1,6 +1,7 @@
 ## [1.3.2]
 ### Fixed
 - `plots.load_slice_files` asked the S3 bucket for `atlas/<slice>_<Mapping>_paths.npy`, but the keys there are lower case, so the vectorised slices (`vector=True`) could not be downloaded to a fresh cache
+- MERFISH volumes (`merfish_scrapping/02_create_volumes.py`): one hemisphere of the coronal donors was dropped in nearly every voxel (mirrored points are duplicates for `griddata`), the cells are now folded at the midline (`BrainAtlas.midline_x`) and both hemispheres pooled before interpolation, all types are interpolated from a single triangulation (minutes instead of hours); the volumes need to be regenerated
 
 ## [1.3.1]
 ### Fixed
