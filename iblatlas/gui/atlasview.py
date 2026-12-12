@@ -11,6 +11,7 @@ The underlying data model object is an iblatlas.atlas.AllenAtlas object
     SliceController(PgImageController)
 
 """
+import argparse
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -75,7 +76,8 @@ class TopView(QtWidgets.QMainWindow):
         self.comboBox_mappings.addItems(self.ctrl.atlas.regions.mappings.keys())
         self.comboBox_mappings.currentIndexChanged.connect(self._refresh)
         # slider for transparency between image and labels
-        self.slider_alpha.sliderMoved.connect(self.slider_alpha_move)
+        # valueChanged (not sliderMoved) so keyboard/wheel/groove moves also update the layers
+        self.slider_alpha.valueChanged.connect(self.slider_alpha_move)
         self.ctrl.set_top()
         self.ctrl.fig_brain_tree.signal_region_selected.connect(self.on_brain_tree_selection)
         self.setFocusPolicy(QtCore.Qt.StrongFocus)
@@ -512,8 +514,13 @@ def view(res=25, title=None, atlas=None):
 
 
 def main():
+    """Entry point of the `atlas` command: launches the atlas GUI at the requested resolution."""
+    parser = argparse.ArgumentParser(description='IBL brain atlas GUI')
+    parser.add_argument('--res', type=int, default=25, choices=(10, 25, 50),
+                        help='atlas resolution in micrometres (default: 25)')
+    args = parser.parse_args()
     app = QtWidgets.QApplication([])
-    w = TopView()
+    w = TopView(res=args.res)
     w.show()
     sys.exit(app.exec_())
 
