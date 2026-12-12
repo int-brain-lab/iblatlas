@@ -873,3 +873,20 @@ class TestDepths(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(exit=False, verbosity=2)
+
+
+class TestLoadSliceFiles(unittest.TestCase):
+
+    def test_s3_key_lower_case(self):
+        """The slice files are downloaded from lower case S3 keys, whatever the mapping case."""
+        import tempfile
+        from pathlib import Path
+
+        import iblatlas.plots
+        with tempfile.TemporaryDirectory() as td, \
+                mock.patch.object(iblatlas.plots.AllenAtlas, '_get_cache_dir', return_value=Path(td)), \
+                mock.patch('iblatlas.plots.aws.s3_download_file') as mock_dl, \
+                mock.patch('iblatlas.plots.np.load'):
+            for mapping in ('Allen', 'Beryl', 'Cosmos'):
+                iblatlas.plots.load_slice_files('horizontal', mapping)
+                self.assertEqual(mock_dl.call_args[0][0], f'atlas/horizontal_{mapping.lower()}_paths.npy')
